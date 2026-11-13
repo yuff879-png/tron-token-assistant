@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102c35">
+  <title>TRON 发币助手</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="TRON 发币助手首页"><span class="brand-mark">T</span><span>TRON<span class="brand-sub">TOKEN STUDIO</span></span></a>
+      <div class="workspace-label">工作空间</div>
+      <div class="nav-item active"><span>◈</span> 创建代币 <span class="nav-number">01</span></div>
+      <a class="nav-item" href="https://developers.tron.network/docs/issuing-trc20-tokens-tutorial" target="_blank" rel="noopener noreferrer"><span>↗</span> 官方发行指南</a>
+      <a class="nav-item" href="https://tronide.io/" target="_blank" rel="noopener noreferrer"><span>⌘</span> 打开 TronIDE</a>
+      <div class="sidebar-bottom"><span class="status-dot"></span> 本地运行 · 钱包签名<p>私钥始终留在你的钱包里。</p><small>TRC20 合约 / TRC10 原生资产</small></div>
+    </aside>
+    <main>
+      <header class="topbar"><div><span class="breadcrumb">工作空间</span><span class="breadcrumb-divider">/</span>创建代币</div><button id="connect-wallet" class="button wallet-button" type="button">连接 TronLink <span>↗</span></button></header>
+      <section class="page-heading">
+        <div><div class="eyebrow">CREATE YOUR TOKEN</div><h1>把想法，发行到链上<span>。</span></h1><p id="page-subtitle">设置代币参数，预览合约，再由你的钱包确认发行。</p></div>
+        <div class="standard-switch" role="tablist" aria-label="选择发行标准">
+          <button type="button" id="mode-trc20" class="standard-tab active" role="tab" aria-selected="true">TRC20 合约代币</button>
+          <button type="button" id="mode-trc10" class="standard-tab" role="tab" aria-selected="false">TRC10 原生资产</button>
+        </div>
+      </section>
+      <ol class="steps"><li class="current" id="step-1"><span>1</span> 设置参数</li><li id="step-2"><span>2</span> 预览合约</li><li id="step-3"><span>3</span> 钱包确认</li></ol>
+      <div id="message" class="message" role="status" hidden></div>
+      <div class="content-grid">
+        <section class="panel form-panel">
+          <div class="panel-heading"><div><h2>代币信息</h2><p id="form-hint">名称与供应量在发行后固定。</p></div><span class="section-number">01 / 设置</span></div>
+          <form id="token-form">
+            <div id="trc20-fields">
+              <div class="field-row"><label>代币名称 <input name="name" id="token-name" placeholder="例如：Aurora Token" maxlength="64" required autocomplete="off"><small>钱包中展示的完整名称，支持中文</small></label><label>代币符号 <input name="symbol" id="token-symbol" placeholder="例如：AUR" maxlength="16" required autocomplete="off"><small>建议 2–10 个英文字符</small></label></div>
+              <div class="field-row supply-row"><label>发行总量 <input name="supply" id="token-supply" placeholder="1000000" inputmode="numeric" pattern="[1-9][0-9]*" required autocomplete="off"><small>以完整代币为单位，只能填写正整数</small></label><label>小数位数 <select name="decimals" id="token-decimals"><option value="6">6 位（常用）</option><option value="18">18 位</option><option value="8">8 位</option><option value="0">0 位（不可拆分）</option></select><small>1 枚 = <span id="precision-preview">1,000,000</span> 个最小单位</small></label></div>
+              <label>接收地址 <span class="optional">可选</span><input name="recipient" id="token-recipient" placeholder="留空则全部发给当前连接的钱包" autocomplete="off" spellcheck="false"><small>填写 TRON 地址，以 T 开头。全部代币一次性发到此地址。</small></label>
+              <div class="form-divider"></div>
+              <div class="panel-heading compact"><div><h2>合约与编译器</h2><p>按你的模板输出 5 个 .sol 文件，方便后续验证。</p></div></div>
+              <div class="field-row"><label>编译器版本 <select name="compiler" id="compiler"><option value="0.5.10">0.5.10（与你提供的模板一致）</option></select><small>默认 0.5.10；换版本会生成对应语法的源码。</small></label><label>优化次数 <span class="unit">runs</span><input name="optimizerRuns" id="optimizer-runs" type="number" min="0" max="1000000" step="1" value="0" required><small>0 = 优先体积，与你模板一致。</small></label></div>
+            </div>
+            <div id="trc10-fields" hidden>
+              <div class="field-row"><label>资产名称 <input name="trc10Name" id="trc10-name" placeholder="例如：AuroraToken" maxlength="32" autocomplete="off"><small>仅可用可见英文、数字与符号，不能含空格或中文（链上规则）。</small></label><label>资产简称 <input name="trc10Abbr" id="trc10-abbr" placeholder="例如：AUR" maxlength="32" autocomplete="off"><small>同样只能使用可见 ASCII 字符。</small></label></div>
+              <div class="field-row supply-row"><label>发行总量 <input name="trc10Supply" id="trc10-supply" placeholder="1000000" inputmode="numeric" pattern="[1-9][0-9]*" autocomplete="off"><small>以整枚计，链上存储为 数量 × 10^精度</small></label><label>精度 <select name="trc10Precision" id="trc10-precision"><option value="0">0 位（不可拆分）</option><option value="6">6 位（常用）</option><option value="2">2 位</option></select><small>TRC10 精度上限为 6 位。</small></label></div>
+              <label>资产描述 <span class="optional">可选</span><input name="trc10Description" id="trc10-description" placeholder="一句话介绍这个资产" maxlength="200" autocomplete="off"><small>最多 200 字节。</small></label>
+              <label>官网地址 <input name="trc10Url" id="trc10-url" placeholder="https://example.com" maxlength="256" autocomplete="off"><small>链上要求必填，最多 256 字节。</small></label>
+              <details class="source-details advanced"><summary>高级：认购窗口</summary>
+                <div class="field-row"><label>兑换比例 <span class="unit">TRX : 枚</span><input name="trc10TrxRatio" id="trc10-trx-ratio" type="number" min="1" step="1" value="1"><small>认购期内 1 TRX 可兑换的枚数分母。</small></label><label>每份代币 <input name="trc10TokenRatio" id="trc10-token-ratio" type="number" min="1" step="1" value="1"><small>与左侧组成兑换比例。</small></label></div>
+                <div class="field-row"><label>开始时间 <span class="unit">发行后分钟</span><input name="trc10Start" id="trc10-start" type="number" min="1" max="43200" step="1" value="10"><small>必须晚于链上当前时间。</small></label><label>持续时长 <span class="unit">分钟</span><input name="trc10Duration" id="trc10-duration" type="number" min="1" max="43200" step="1" value="1"><small>默认只开 1 分钟。</small></label></div>
+              </details>
+            </div>
+            <div class="form-divider"></div>
+            <div class="panel-heading compact"><div><h2>发行网络</h2><p id="network-hint">建议先在测试网完整演练一次。</p></div></div>
+            <div class="field-row"><label>网络 <select name="network" id="network"><option value="nile">Nile 测试网（推荐）</option><option value="shasta">Shasta 测试网</option><option value="mainnet">TRON 主网</option></select></label><label id="fee-limit-field">能量费用上限 <span class="unit">TRX</span><input name="feeLimitTrx" id="fee-limit" type="number" min="10" max="15000" step="1" value="1000"><small>这是能量费用上限，不是预计费用。</small></label></div>
+            <div class="network-note" id="network-note"><span class="status-dot"></span><div><strong>Nile 测试网</strong><p>测试代币没有真实资产价值；测试网 TRX 可通过水龙头领取。</p></div></div>
+            <div id="wallet-details" class="wallet-details" hidden><span>已连接钱包</span><code id="wallet-address"></code><small id="wallet-network"></small></div>
+            <div class="form-actions"><span class="local-hint" id="local-hint">◉ 源码在本地生成、编译</span><button id="compile-button" class="button primary" type="submit">生成并预览合约 <span>→</span></button></div>
+          </form>
+        </section>
+        <aside class="right-column">
+          <section class="panel summary-panel"><div class="summary-label"><span class="status-dot"></span> 发行预览 <span class="token-standard" id="summary-standard">TRC20</span></div><div class="token-icon" aria-hidden="true">◈</div><h2 id="summary-name">你的新代币</h2><div id="summary-symbol" class="symbol-pill">TOKEN</div><div class="summary-supply"><span>总供应量</span><strong id="summary-supply">—</strong></div><div class="summary-line"><span>发行方式</span><strong id="summary-mode">一次性发行</strong></div><div class="summary-line"><span>后续增发</span><strong>不支持</strong></div><div class="summary-line"><span>管理权限</span><strong id="summary-owner">无管理员</strong></div><div class="summary-line"><span>转账税 / 冻结</span><strong>无</strong></div><div class="summary-foot" id="summary-foot">普通固定供应量代币。发行不代表已上架交易所，也不会自动产生价格或流动性。</div></section>
+          <section class="panel resource-panel"><h3>费用与资源</h3><p id="resource-hint">部署消耗能量和带宽。可用资源不足时燃烧 TRX，实际费用以链上回执为准。</p><div id="resource-details">连接钱包后可查询余额与网络费率。</div><button id="refresh-resources" class="text-button" type="button">查询网络资源 ↻</button><small id="resource-note">能量费用上限不涵盖所有可能的带宽费用。</small></section>
+          <a class="help-link" href="https://developers.tron.network/docs/resource-model" target="_blank" rel="noopener noreferrer">了解 TRON 能量与带宽 <span>↗</span></a>
+        </aside>
+      </div>
+      <section id="preview-panel" class="panel preview-panel" hidden><div class="panel-heading"><div><div class="eyebrow">REVIEW BEFORE SIGNING</div><h2 id="preview-title">合约已准备好</h2><p id="compile-info"></p></div><div class="download-actions"><button id="download-source" class="button secondary" type="button">下载 flattened 源码 ↓</button><button id="download-bundle" class="button secondary" type="button">下载合约包 ↓</button><button id="download-artifact" class="button secondary" type="button">下载编译材料 ↓</button></div></div><div class="review-grid"><div><dl id="review-details"></dl><div id="mainnet-confirmation" class="mainnet-confirmation" hidden><label class="checkbox-label"><input type="checkbox" id="mainnet-check"> 我确认将在主网发行，并支付真实 TRX 费用。</label><label>输入代币符号以确认<input id="confirm-symbol" autocomplete="off" placeholder="输入上方代币符号"></label></div><button id="deploy-button" class="button primary deploy-button" type="button">交给钱包确认发行 <span>↗</span></button><p class="signing-note">点击后先生成交易，再由 TronLink 弹窗请求签名。</p></div><div class="source-column"><details class="source-details"><summary>查看主合约源码（Token.sol）</summary><pre><code id="source-code"></code></pre></details><details class="source-details" id="file-details"><summary>查看全部源码文件</summary><div id="file-list" class="file-list"></div></details></div></div></section>
+      <section id="transaction-panel" class="panel transaction-panel" hidden><div class="panel-heading"><div><div class="eyebrow">ON-CHAIN STATUS</div><h2 id="transaction-title">等待链上确认</h2><p id="transaction-message">广播成功与否需要查询链上回执确认。</p></div><span id="transaction-badge" class="transaction-badge">待确认</span></div><dl id="transaction-details"></dl><div class="transaction-actions"><button id="refresh-transaction" class="button secondary" type="button">查询交易状态 ↻</button><button id="download-transaction" class="button secondary" type="button">下载交易记录 ↓</button><button id="new-token" class="button secondary" type="button" hidden>创建另一个代币</button></div></section>
+      <footer><span>TRON 发币助手 <span class="footer-version">LOCAL EDITION</span></span><span>生成 · 检查 · 钱包确认</span></footer>
+    </main>
+  </div>
+</body>
+</html>

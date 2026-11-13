@@ -1,0 +1,10 @@
+{
+  "file": "soljson-v0.8.6+commit.0e36fba0.cjs",
+  "source": "https://tronprotocol.github.io/solc-bin/wasm/soljson-v0.8.6+commit.0e36fba0.js",
+  "downloadMirror": "https://raw.githubusercontent.com/tronprotocol/solc-bin/main/wasm/soljson-v0.8.6+commit.0e36fba0.js",
+  "officialIndex": "https://tronprotocol.github.io/solc-bin/wasm/list.json",
+  "sha256": "c4e3e79355fca6632bcb0d23a8c9790d6d45d8499629072aa6d338df6a753c27",
+  "upstreamVersion": "0.8.6+commit.0e36fba0",
+  "verifiedDateMyanmar": "2026-11-12",
+  "note": "Official TRON compiler, renamed from .js to .cjs for CommonJS loading. SHA256 matches official index. npm solc is a wrapper only."
+}
